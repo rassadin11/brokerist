@@ -1,23 +1,19 @@
 # Brokerist
 
-Каркас приложения для анализа фондового рынка на Rust. Первый этап — получить из локального CSV отчёт по одному инструменту. Сейчас бинарник выводит только версию. Импорт и расчёты запланированы.
+Персональный аналитический терминал для Windows в разработке. Цель — изучать российские акции и облигации, следить за BTC/USDT и ETH/USDT и вести свои портфели. Сейчас в репозитории есть каркас Rust, консольная команда вывода версии и план разработки.
 
 ## Первый запуск
 
-Нужны Git, Python 3.10+ и стабильный Rust с Cargo, rustfmt и Clippy. В PowerShell из корня проекта один раз создай исходный снимок, если репозиторий ещё не создан. Перед коммитом проверь список файлов.
+Нужны Git, Python 3.10+ и стабильный Rust с Cargo, rustfmt и Clippy. В PowerShell из корня проекта выполни команды.
 
 ```powershell
-git init -b main
-git add .
-git status --short
-git commit -m "Инициализация Brokerist"
 python scripts/task.py verify
 cargo run -p brokerist
 ```
 
 ## Как поручить задачу нейросети
 
-В основной папке выполни команды по очереди.
+На чистой main с сохранённым в Git планом выбери READY. Ниже пример для первой карточки. Для автономных тестов прототипа T021–T025 также понадобится Node.js.
 
 ```powershell
 python scripts/task.py list
@@ -41,7 +37,7 @@ python scripts/task.py verify
 python scripts/task.py check T001
 git add .
 git diff --cached
-git commit -m "T001 Модель дневной свечи"
+git commit -m "T001 Российские бумаги и история котировок"
 ```
 
 После ревью из основной папки выполни по очереди. При ошибке остановись. Если main успела измениться, сначала обнови ветку задачи из main и повтори проверки. Удаляй рабочее дерево только после успешного слияния и проверок.
@@ -55,4 +51,4 @@ git worktree remove .worktrees/T001
 git branch -d task/T001
 ```
 
-[План](docs/plan.md) · [Правила для агентов](AGENTS.md) · [Формат данных](docs/format.md) · [Архитектура](docs/decisions/001-workspace.md)
+[План](docs/plan.md) · [Правила для агентов](AGENTS.md) · [Требования](docs/product.md) · [Архитектура](docs/decisions/002-desktop.md) · [Данные](docs/decisions/003-data.md)

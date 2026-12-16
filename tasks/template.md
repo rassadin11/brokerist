@@ -1,5 +1,5 @@
 # Название результата
-Depends: T001
+Depends: -
 Scope: crates/analytics/
 
 ## Результат
