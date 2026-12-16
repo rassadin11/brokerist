@@ -1,0 +1,332 @@
+{
+  "synthetic": true,
+  "cases": [
+    {
+      "id": "rest_btc_page_overlap",
+      "transport": "rest",
+      "serverTime": 1894024800000,
+      "pages": [
+        {
+          "request": {
+            "symbol": "BTCUSDT",
+            "interval": "1h",
+            "timeZone": "0",
+            "startTime": 1894010400000,
+            "endTime": 1894021199999,
+            "limit": 2
+          },
+          "response": [
+            [1894010400000, "121.00", "123.00", "120.00", "122.00", "0.20000000", 1894013999999, "24.30000000", 4, "0.10000000", "12.20000000", "0"],
+            [1894014000000, "122.00", "123.00", "121.00", "122.00", "0.12500001", 1894017599999, "15.25000122", 4, "0.10000001", "12.20000122", "0"]
+          ]
+        },
+        {
+          "request": {
+            "symbol": "BTCUSDT",
+            "interval": "1h",
+            "timeZone": "0",
+            "startTime": 1894014000000,
+            "endTime": 1894021199999,
+            "limit": 2
+          },
+          "response": [
+            [1894014000000, "122.00", "123.00", "121.00", "122.00", "0.12500001", 1894017599999, "15.25000122", 4, "0.10000001", "12.20000122", "0"],
+            [1894017600000, "122.00", "125.00", "122.00", "124.00", "0.10000000", 1894021199999, "12.30000000", 3, "0.04000000", "4.98000000", "0"]
+          ]
+        }
+      ],
+      "expected": {
+        "status": "duplicate",
+        "openTimes": [
+          1894010400000,
+          1894014000000,
+          1894017600000
+        ],
+        "duplicateOpenTime": 1894014000000,
+        "baseVolume": "0.12500001",
+        "baseAsset": "BTC",
+        "quoteVolume": "15.25000122",
+        "quoteAsset": "USDT"
+      }
+    },
+    {
+      "id": "rest_eth_open",
+      "transport": "rest",
+      "serverTime": 1894006800000,
+      "request": {
+        "symbol": "ETHUSDT",
+        "interval": "4h",
+        "timeZone": "0",
+        "limit": 1
+      },
+      "response": [
+        [1894003200000, "20.00", "21.00", "20.00", "20.50", "0.40000000", 1894017599999, "8.20000000", 3, "0.20000000", "4.10000000", "0"]
+      ],
+      "expected": {
+        "status": "open",
+        "closureEvidence": "server_time",
+        "baseVolume": "0.40000000",
+        "baseAsset": "ETH",
+        "quoteVolume": "8.20000000",
+        "quoteAsset": "USDT"
+      }
+    },
+    {
+      "id": "rest_eth_closed",
+      "transport": "rest",
+      "serverTime": 1894060802000,
+      "request": {
+        "symbol": "ETHUSDT",
+        "interval": "1d",
+        "timeZone": "0",
+        "startTime": 1893974400000,
+        "endTime": 1893974400000
+      },
+      "response": [
+        [1893974400000, "20.00", "20.00", "20.00", "20.00", "0.00000000", 1894060799999, "0.00000000", 0, "0.00000000", "0.00000000", "0"]
+      ],
+      "expected": {
+        "status": "closed",
+        "closureEvidence": "server_time",
+        "baseVolume": "0.00000000",
+        "quoteVolume": "0.00000000"
+      }
+    },
+    {
+      "id": "ws_eth_update",
+      "transport": "websocket",
+      "stream": "ethusdt@kline_1w",
+      "messages": [
+        {
+          "e": "kline",
+          "E": 1894233600000,
+          "s": "ETHUSDT",
+          "k": {
+            "t": 1893974400000,
+            "T": 1894579199999,
+            "s": "ETHUSDT",
+            "i": "1w",
+            "f": 42,
+            "L": 44,
+            "o": "20.00",
+            "c": "20.50",
+            "h": "21.00",
+            "l": "20.00",
+            "v": "0.40000000",
+            "n": 3,
+            "x": false,
+            "q": "8.20000000",
+            "V": "0.20000000",
+            "Q": "4.10000000",
+            "B": "0"
+          }
+        },
+        {
+          "e": "kline",
+          "E": 1894579200001,
+          "s": "ETHUSDT",
+          "k": {
+            "t": 1893974400000,
+            "T": 1894579199999,
+            "s": "ETHUSDT",
+            "i": "1w",
+            "f": 42,
+            "L": 45,
+            "o": "20.00",
+            "c": "21.00",
+            "h": "21.00",
+            "l": "20.00",
+            "v": "0.50000000",
+            "n": 4,
+            "x": true,
+            "q": "10.30000000",
+            "V": "0.30000000",
+            "Q": "6.20000000",
+            "B": "0"
+          }
+        },
+        {
+          "e": "kline",
+          "E": 1894492800000,
+          "s": "ETHUSDT",
+          "k": {
+            "t": 1893974400000,
+            "T": 1894579199999,
+            "s": "ETHUSDT",
+            "i": "1w",
+            "f": 42,
+            "L": 44,
+            "o": "20.00",
+            "c": "20.50",
+            "h": "21.00",
+            "l": "20.00",
+            "v": "0.40000000",
+            "n": 3,
+            "x": false,
+            "q": "8.20000000",
+            "V": "0.20000000",
+            "Q": "4.10000000",
+            "B": "0"
+          }
+        }
+      ],
+      "expected": {
+        "statuses": [
+          "open",
+          "closed",
+          "stale_update"
+        ],
+        "closureEvidence": "x",
+        "openTime": 1893974400000,
+        "count": 1,
+        "baseVolume": "0.50000000",
+        "baseAsset": "ETH",
+        "quoteVolume": "10.30000000",
+        "quoteAsset": "USDT"
+      }
+    },
+    {
+      "id": "rest_btc_month_gap",
+      "transport": "rest",
+      "serverTime": 1901318400000,
+      "request": {
+        "symbol": "BTCUSDT",
+        "interval": "1M",
+        "timeZone": "0",
+        "startTime": 1893456000000,
+        "endTime": 1901231999999
+      },
+      "response": [
+        [1893456000000, "121.00", "125.00", "120.00", "123.00", "0.50000000", 1896134399999, "61.50000000", 8, "0.25000000", "30.50000000", "0"],
+        [1898553600000, "126.00", "130.00", "125.00", "127.00", "0.60000000", 1901231999999, "76.20000000", 9, "0.30000000", "38.10000000", "0"]
+      ],
+      "expected": {
+        "status": "gap",
+        "missingOpenTimes": [
+          1896134400000
+        ],
+        "openTimes": [
+          1893456000000,
+          1898553600000
+        ]
+      }
+    },
+    {
+      "id": "rest_btc_closed_conflict",
+      "transport": "rest",
+      "serverTime": 1894021200000,
+      "pages": [
+        {
+          "request": {
+            "symbol": "BTCUSDT",
+            "interval": "1h",
+            "timeZone": "0",
+            "startTime": 1894010400000,
+            "endTime": 1894010400000,
+            "limit": 2
+          },
+          "response": [
+            [1894010400000, "121.00", "123.00", "120.00", "122.00", "0.20000000", 1894013999999, "24.30000000", 4, "0.10000000", "12.20000000", "0"]
+          ]
+        },
+        {
+          "request": {
+            "symbol": "BTCUSDT",
+            "interval": "1h",
+            "timeZone": "0",
+            "startTime": 1894010400000,
+            "endTime": 1894010400000,
+            "limit": 2
+          },
+          "response": [
+            [1894010400000, "121.00", "123.00", "120.00", "122.00", "0.21000000", 1894013999999, "25.52000000", 5, "0.10000000", "12.20000000", "0"]
+          ]
+        }
+      ],
+      "expected": {
+        "status": "conflict",
+        "conflictingOpenTime": 1894010400000
+      }
+    },
+    {
+      "id": "rest_btc_early_close",
+      "transport": "rest",
+      "serverTime": 1894021200000,
+      "request": {
+        "symbol": "BTCUSDT",
+        "interval": "1h",
+        "timeZone": "0",
+        "startTime": 1894010400000,
+        "endTime": 1894010400000,
+        "limit": 2
+      },
+      "response": [
+        [1894010400000, "121.00", "123.00", "120.00", "122.00", "0.20000000", 1894013992684, "24.30000000", 4, "0.10000000", "12.20000000", "0"]
+      ],
+      "expected": {
+        "status": "boundary_mismatch",
+        "openTime": 1894010400000,
+        "sourceCloseTime": 1894013992684,
+        "calendarEndExclusive": 1894014000000
+      }
+    },
+    {
+      "id": "rest_eth_invalid",
+      "transport": "rest",
+      "serverTime": 1894006800000,
+      "request": {
+        "symbol": "ETHUSDT",
+        "interval": "4h",
+        "timeZone": "0",
+        "limit": 1
+      },
+      "response": [
+        [1894003200000, "20.00", "21.00", "20.00", "20.50", "-0.40000000", 1894017599999, "8.20000000", 3, "0.20000000", "4.10000000", "0"]
+      ],
+      "expected": {
+        "status": "invalid",
+        "invalidField": "baseVolume",
+        "count": 0
+      }
+    },
+    {
+      "id": "rest_eth_empty",
+      "transport": "rest",
+      "httpStatus": 200,
+      "request": {
+        "symbol": "ETHUSDT",
+        "interval": "1d",
+        "timeZone": "0",
+        "startTime": 1893974400000,
+        "endTime": 1894060799999
+      },
+      "response": [],
+      "expected": {
+        "status": "no_data",
+        "count": 0
+      }
+    },
+    {
+      "id": "rest_btc_rate_limited",
+      "transport": "rest",
+      "httpStatus": 429,
+      "headers": {
+        "Retry-After": "10"
+      },
+      "request": {
+        "symbol": "BTCUSDT",
+        "interval": "1h",
+        "timeZone": "0",
+        "limit": 2
+      },
+      "response": {
+        "code": -1003,
+        "msg": "Too many requests."
+      },
+      "expected": {
+        "status": "rate_limited",
+        "retryAfterSeconds": 10
+      }
+    }
+  ]
+}
