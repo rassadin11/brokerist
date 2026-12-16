@@ -1,0 +1,8 @@
+[package]
+name = "brokerist-analytics"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+brokerist-domain.workspace = true

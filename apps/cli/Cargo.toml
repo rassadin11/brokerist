@@ -1,0 +1,10 @@
+[package]
+name = "brokerist"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+brokerist-domain.workspace = true
+brokerist-analytics.workspace = true
+brokerist-csv.workspace = true

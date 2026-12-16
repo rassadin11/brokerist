@@ -1,0 +1,13 @@
+[workspace]
+members = ["apps/cli", "crates/domain", "crates/analytics", "crates/csv"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace.dependencies]
+brokerist-domain = { path = "crates/domain" }
+brokerist-analytics = { path = "crates/analytics" }
+brokerist-csv = { path = "crates/csv" }
