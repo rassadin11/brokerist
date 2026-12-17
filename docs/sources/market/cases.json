@@ -1,0 +1,409 @@
+{
+  "описание": "Синтетические ответы в форме API поставщиков и отдельный контекст выборки. Все коды, значения цен и объёмов вымышлены.",
+  "случаи": [
+    {
+      "id": "share_lots",
+      "контекст": {
+        "источник": "t_invest",
+        "метод": "GetCandles",
+        "инструмент": "DEMO_TQBR",
+        "интервал": "1d",
+        "единица_цены": "RUB_per_security",
+        "размер_лота_штук": 10
+      },
+      "ответ": {
+        "http": 200,
+        "body": {
+          "priceCurrency": "rub",
+          "candles": [
+            {
+              "open": {
+                "units": "97",
+                "nano": 100000000
+              },
+              "high": {
+                "units": "98",
+                "nano": 0
+              },
+              "low": {
+                "units": "96",
+                "nano": 900000000
+              },
+              "close": {
+                "units": "97",
+                "nano": 250000000
+              },
+              "volume": "17",
+              "time": "2030-01-08T00:00:00Z",
+              "isComplete": true,
+              "candleSourceType": "CANDLE_SOURCE_EXCHANGE"
+            }
+          ]
+        }
+      },
+      "ожидается": {
+        "статус": "complete",
+        "цена_закрытия_rub_за_штуку": "97.25",
+        "объем_лотов": 17,
+        "объем_штук": 170
+      }
+    },
+    {
+      "id": "bond_percent",
+      "контекст": {
+        "источник": "t_invest",
+        "метод": "GetCandles",
+        "инструмент": "DEMO_TQCB",
+        "интервал": "1d",
+        "единица_цены": "percent_of_nominal",
+        "номинал_rub": "1000.00",
+        "размер_лота_штук": 1
+      },
+      "ответ": {
+        "http": 200,
+        "body": {
+          "priceCurrency": "rub",
+          "candles": [
+            {
+              "open": {
+                "units": "97",
+                "nano": 0
+              },
+              "high": {
+                "units": "97",
+                "nano": 250000000
+              },
+              "low": {
+                "units": "97",
+                "nano": 0
+              },
+              "close": {
+                "units": "97",
+                "nano": 250000000
+              },
+              "volume": "2",
+              "time": "2030-01-08T00:00:00Z",
+              "isComplete": true,
+              "candleSourceType": "CANDLE_SOURCE_EXCHANGE"
+            }
+          ]
+        }
+      },
+      "ожидается": {
+        "статус": "complete",
+        "цена_закрытия_процентов": "97.25",
+        "чистая_цена_rub_за_штуку": "972.50",
+        "объем_лотов": 2,
+        "объем_штук": 2
+      }
+    },
+    {
+      "id": "bond_iss_units",
+      "контекст": {
+        "источник": "moex_iss",
+        "метод": "candles",
+        "инструмент": {
+          "engine": "stock",
+          "market": "bonds",
+          "board": "TQCB",
+          "secid": "DEMO"
+        },
+        "интервал": "1h",
+        "часовой_пояс": "Europe/Moscow",
+        "период_закрыт": true,
+        "единица_цены": "percent_of_nominal",
+        "размер_лота_штук": 5,
+        "номинал_rub": "1000.00",
+        "нкд_rub_за_штуку": "0.00"
+      },
+      "ответ": {
+        "http": 200,
+        "body": {
+          "candles": {
+            "columns": [
+              "open",
+              "close",
+              "high",
+              "low",
+              "value",
+              "volume",
+              "begin",
+              "end"
+            ],
+            "data": [
+              [
+                97.1,
+                97.25,
+                97.45,
+                97.1,
+                14590,
+                15,
+                "2030-01-08 10:00:00",
+                "2030-01-08 10:59:59"
+              ]
+            ]
+          }
+        }
+      },
+      "ожидается": {
+        "статус": "complete",
+        "цена_закрытия_процентов": "97.25",
+        "объем_штук": 15,
+        "объем_лотов": 3
+      }
+    },
+    {
+      "id": "trade_volume_reconciled",
+      "контекст": {
+        "источник": "moex_iss",
+        "метод": "candles",
+        "инструмент": {
+          "engine": "stock",
+          "market": "shares",
+          "board": "TQBR",
+          "secid": "DEMO"
+        },
+        "интервал": "1m",
+        "часовой_пояс": "Europe/Moscow",
+        "период_закрыт": true,
+        "единица_цены": "RUB_per_security",
+        "размер_лота_штук": 10,
+        "все_сделки_интервала_получены": true
+      },
+      "ответ": {
+        "http": 200,
+        "body": {
+          "candles": {
+            "columns": [
+              "open",
+              "close",
+              "high",
+              "low",
+              "value",
+              "volume",
+              "begin",
+              "end"
+            ],
+            "data": [
+              [
+                100,
+                101,
+                101,
+                100,
+                5030,
+                50,
+                "2030-01-08 10:00:00",
+                "2030-01-08 10:00:59"
+              ]
+            ]
+          }
+        }
+      },
+      "ответ_сделки": {
+        "http": 200,
+        "body": {
+          "trades": {
+            "columns": [
+              "TRADENO",
+              "TRADEDATE",
+              "TRADETIME",
+              "SECID",
+              "BOARDID",
+              "PRICE",
+              "QUANTITY",
+              "VALUE"
+            ],
+            "data": [
+              [
+                1001,
+                "2030-01-08",
+                "10:00:07",
+                "DEMO",
+                "TQBR",
+                100,
+                2,
+                2000
+              ],
+              [
+                1002,
+                "2030-01-08",
+                "10:00:34",
+                "DEMO",
+                "TQBR",
+                101,
+                3,
+                3030
+              ]
+            ]
+          }
+        }
+      },
+      "ожидается": {
+        "статус": "complete",
+        "объем_лотов": 5,
+        "объем_штук": 50,
+        "денежный_оборот_rub": "5030.00",
+        "объем_совпал": true,
+        "объем_совпал_без_пересчета": false
+      }
+    },
+    {
+      "id": "explicit_zero",
+      "контекст": {
+        "источник": "t_invest",
+        "метод": "GetCandles",
+        "инструмент": "DEMO_TQBR",
+        "интервал": "1d",
+        "единица_цены": "RUB_per_security",
+        "размер_лота_штук": 10
+      },
+      "ответ": {
+        "http": 200,
+        "body": {
+          "priceCurrency": "rub",
+          "candles": [
+            {
+              "open": {
+                "units": "97",
+                "nano": 250000000
+              },
+              "high": {
+                "units": "97",
+                "nano": 250000000
+              },
+              "low": {
+                "units": "97",
+                "nano": 250000000
+              },
+              "close": {
+                "units": "97",
+                "nano": 250000000
+              },
+              "volume": "0",
+              "time": "2030-01-08T00:00:00Z",
+              "isComplete": true,
+              "candleSourceType": "CANDLE_SOURCE_EXCHANGE"
+            }
+          ]
+        }
+      },
+      "ожидается": {
+        "статус": "zero_volume",
+        "объем_лотов": 0,
+        "объем_штук": 0
+      }
+    },
+    {
+      "id": "missing_interval",
+      "контекст": {
+        "источник": "moex_iss",
+        "метод": "candles",
+        "инструмент": {
+          "engine": "stock",
+          "market": "shares",
+          "board": "TQBR",
+          "secid": "DEMO"
+        },
+        "интервал": "1h",
+        "часовой_пояс": "Europe/Moscow",
+        "ожидаемое_начало": "2030-01-08 11:00:00",
+        "все_страницы_получены": true
+      },
+      "ответ": {
+        "http": 200,
+        "body": {
+          "candles": {
+            "columns": [
+              "open",
+              "close",
+              "high",
+              "low",
+              "value",
+              "volume",
+              "begin",
+              "end"
+            ],
+            "data": []
+          }
+        }
+      },
+      "ожидается": {
+        "статус": "missing_period",
+        "объем_штук": null,
+        "причина": "unknown"
+      }
+    },
+    {
+      "id": "forbidden",
+      "контекст": {
+        "источник": "t_invest",
+        "метод": "GetCandles",
+        "инструмент": "DEMO_TQBR",
+        "интервал": "1d"
+      },
+      "ответ": {
+        "http": 403,
+        "body": {
+          "message": "Доступ запрещён в вымышленном ответе"
+        }
+      },
+      "ожидается": {
+        "статус": "access_denied",
+        "история_доступна": null
+      }
+    },
+    {
+      "id": "aggregate_only",
+      "контекст": {
+        "источник": "t_invest",
+        "метод": "GetCandles",
+        "инструмент": "DEMO_TQBR",
+        "интервал": "1d",
+        "единица_цены": "RUB_per_security",
+        "требуемые_сессии": [
+          "main"
+        ],
+        "подтвержденный_состав_ряда": [
+          "morning",
+          "main",
+          "evening"
+        ],
+        "доступны_раздельные_наблюдения": false
+      },
+      "ответ": {
+        "http": 200,
+        "body": {
+          "priceCurrency": "rub",
+          "candles": [
+            {
+              "open": {
+                "units": "99",
+                "nano": 0
+              },
+              "high": {
+                "units": "101",
+                "nano": 0
+              },
+              "low": {
+                "units": "98",
+                "nano": 0
+              },
+              "close": {
+                "units": "100",
+                "nano": 0
+              },
+              "volume": "170",
+              "time": "2030-01-08T00:00:00Z",
+              "isComplete": true,
+              "candleSourceType": "CANDLE_SOURCE_EXCHANGE"
+            }
+          ]
+        }
+      },
+      "ожидается": {
+        "статус": "session_filter_unavailable",
+        "свеча_основной_сессии": null
+      }
+    }
+  ]
+}
