@@ -1,0 +1,629 @@
+{
+  "description": "Вымышленные данные. Ответы брокера показаны выборочно, публикации эмитентов представлены извлечёнными полями.",
+  "cases": [
+    {
+      "id": "financial_snapshot",
+      "description": "Коэффициент и показатель за последние 12 месяцев в одном снимке брокера.",
+      "response": {
+        "method": "GetAssetFundamentals",
+        "received_at": "2032-04-04T10:00:00Z",
+        "fundamentals": [
+          {
+            "asset_uid": "DEMO-ASSET",
+            "currency": "RUB",
+            "pe_ratio_ttm": 7.5,
+            "revenue_ttm": 641000000,
+            "net_income_ttm": 0,
+            "five_year_annual_revenue_growth_rate": 12.3
+          }
+        ]
+      },
+      "expected": {
+        "status": "snapshot_only",
+        "pe_ratio_ttm": "current_multiple",
+        "revenue_ttm": "trailing_12_months_scale_unverified",
+        "net_income_ttm": "unknown",
+        "five_year_annual_revenue_growth_rate": "single_growth_rate",
+        "annual_publications": []
+      }
+    },
+    {
+      "id": "calendar_without_document",
+      "description": "Дата в календаре без первичной публикации.",
+      "response": {
+        "method": "GetAssetReports",
+        "events": [
+          {
+            "instrument_id": "DEMO-COMMON",
+            "report_date": "2032-03-10T00:00:00Z",
+            "period_year": 2031,
+            "period_num": 1,
+            "period_type": "PERIOD_TYPE_ANNUAL",
+            "created_at": "2032-02-20T10:00:00Z"
+          }
+        ]
+      },
+      "expected": {
+        "status": "calendar_only",
+        "facts": [],
+        "publication_revision": null
+      }
+    },
+    {
+      "id": "restated_revenue",
+      "description": "Выручка двух редакций за один год и три календарных среза.",
+      "response": {
+        "issuer_id": "DEMO-INDUSTRIAL",
+        "standard": "IFRS",
+        "scope": "consolidated",
+        "period": {
+          "from": "2031-01-01",
+          "to": "2031-12-31",
+          "kind": "year"
+        },
+        "publications": [
+          {
+            "id": "industrial-2031-v2",
+            "published_date": "2032-03-20",
+            "publication_precision": "date",
+            "url": "https://disclosure.example.invalid/industrial-2031-v2.pdf",
+            "page": 8,
+            "locator": "Выручка, колонка 2031",
+            "revises": "industrial-2031-v1",
+            "fact": {
+              "metric": "revenue",
+              "value": "105.0",
+              "currency": "RUB",
+              "multiplier": 1000000
+            }
+          },
+          {
+            "id": "industrial-2031-v1",
+            "published_date": "2032-03-10",
+            "publication_precision": "date",
+            "url": "https://disclosure.example.invalid/industrial-2031-v1.pdf",
+            "page": 8,
+            "locator": "Выручка, колонка 2031",
+            "fact": {
+              "metric": "revenue",
+              "value": "100.0",
+              "currency": "RUB",
+              "multiplier": 1000000
+            }
+          },
+          {
+            "id": "industrial-2031-v1",
+            "published_date": "2032-03-10",
+            "publication_precision": "date",
+            "url": "https://disclosure.example.invalid/industrial-2031-v1.pdf",
+            "page": 8,
+            "locator": "Выручка, колонка 2031",
+            "fact": {
+              "metric": "revenue",
+              "value": "100.0",
+              "currency": "RUB",
+              "multiplier": 1000000
+            }
+          }
+        ],
+        "as_of": [
+          "2032-03-09",
+          "2032-03-15",
+          "2032-03-21"
+        ]
+      },
+      "expected": {
+        "status": "revised",
+        "by_date": [
+          {
+            "date": "2032-03-09",
+            "status": "unpublished"
+          },
+          {
+            "date": "2032-03-15",
+            "status": "available",
+            "value": "100.0",
+            "revision_id": "industrial-2031-v1",
+            "url": "https://disclosure.example.invalid/industrial-2031-v1.pdf"
+          },
+          {
+            "date": "2032-03-21",
+            "status": "available",
+            "value": "105.0",
+            "revision_id": "industrial-2031-v2",
+            "url": "https://disclosure.example.invalid/industrial-2031-v2.pdf"
+          }
+        ],
+        "currency": "RUB",
+        "multiplier": 1000000
+      }
+    },
+    {
+      "id": "conflicting_revision",
+      "description": "Один идентификатор редакции и две разные суммы для одной строки.",
+      "response": {
+        "issuer_id": "DEMO-INDUSTRIAL",
+        "standard": "IFRS",
+        "scope": "consolidated",
+        "period": {
+          "from": "2031-01-01",
+          "to": "2031-12-31",
+          "kind": "year"
+        },
+        "publications": [
+          {
+            "id": "industrial-2031-v1",
+            "published_date": "2032-03-10",
+            "publication_precision": "date",
+            "url": "https://disclosure.example.invalid/industrial-2031-v1.pdf",
+            "page": 8,
+            "locator": "Выручка, колонка 2031",
+            "fact": {
+              "metric": "revenue",
+              "value": "100.0",
+              "currency": "RUB",
+              "multiplier": 1000000
+            }
+          },
+          {
+            "id": "industrial-2031-v1",
+            "published_date": "2032-03-10",
+            "publication_precision": "date",
+            "url": "https://disclosure.example.invalid/industrial-2031-v1.pdf",
+            "page": 8,
+            "locator": "Выручка, колонка 2031",
+            "fact": {
+              "metric": "revenue",
+              "value": "105.0",
+              "currency": "RUB",
+              "multiplier": 1000000
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "revision_conflict",
+        "selected": null
+      }
+    },
+    {
+      "id": "retained_fact",
+      "description": "Ссылка ранее извлечённого факта недоступна после повторного запроса.",
+      "response": {
+        "issuer_id": "DEMO-INDUSTRIAL",
+        "standard": "IFRS",
+        "scope": "consolidated",
+        "period": {
+          "from": "2031-01-01",
+          "to": "2031-12-31",
+          "kind": "year"
+        },
+        "cached": {
+          "id": "industrial-2031-v1",
+          "published_date": "2032-03-10",
+          "publication_precision": "date",
+          "url": "https://disclosure.example.invalid/industrial-2031-v1.pdf",
+          "page": 8,
+          "locator": "Выручка, колонка 2031",
+          "received_at": "2032-03-11T12:00:00Z",
+          "fact": {
+            "metric": "revenue",
+            "value": "100.0",
+            "currency": "RUB",
+            "multiplier": 1000000
+          }
+        },
+        "retry": {
+          "http_status": 404
+        }
+      },
+      "expected": {
+        "status": "retained",
+        "link_status": "unavailable",
+        "value": "100.0",
+        "currency": "RUB",
+        "multiplier": 1000000,
+        "revision_id": "industrial-2031-v1",
+        "published_date": "2032-03-10",
+        "url": "https://disclosure.example.invalid/industrial-2031-v1.pdf",
+        "locator": "Выручка, колонка 2031"
+      }
+    },
+    {
+      "id": "unknown_interim_profit",
+      "description": "Из промежуточного отчёта известна выручка. Строка прибыли скрыта.",
+      "response": {
+        "issuer_id": "DEMO-INDUSTRIAL",
+        "standard": "IFRS",
+        "scope": "consolidated",
+        "period": {
+          "from": "2032-01-01",
+          "to": "2032-06-30",
+          "kind": "cumulative"
+        },
+        "publication": {
+          "id": "industrial-2032-h1",
+          "published_date": "2032-08-03",
+          "publication_precision": "date",
+          "url": "https://disclosure.example.invalid/industrial-2032-h1.pdf",
+          "page": 5,
+          "locator": "Накопительная колонка за 6 месяцев"
+        },
+        "facts": [
+          {
+            "metric": "revenue",
+            "value": "255.14",
+            "currency": "RUB",
+            "multiplier": 1000000
+          },
+          {
+            "metric": "profit",
+            "value": null,
+            "currency": "RUB",
+            "multiplier": 1000000,
+            "note": "Показатель скрыт в опубликованной форме"
+          }
+        ]
+      },
+      "expected": {
+        "status": "partial",
+        "revenue": "available",
+        "profit": "unknown",
+        "profit_value": null
+      }
+    },
+    {
+      "id": "zero_profit",
+      "description": "В годовой форме явно опубликована нулевая прибыль.",
+      "response": {
+        "issuer_id": "DEMO-INDUSTRIAL",
+        "standard": "IFRS",
+        "scope": "consolidated",
+        "period": {
+          "from": "2031-01-01",
+          "to": "2031-12-31",
+          "kind": "year"
+        },
+        "publication": {
+          "id": "industrial-2031-zero",
+          "published_date": "2032-03-10",
+          "publication_precision": "date",
+          "url": "https://disclosure.example.invalid/industrial-2031-zero.pdf",
+          "page": 8,
+          "locator": "Прибыль за год, колонка 2031"
+        },
+        "fact": {
+          "metric": "profit",
+          "value": "0.0",
+          "currency": "RUB",
+          "multiplier": 1000000
+        }
+      },
+      "expected": {
+        "status": "available",
+        "value": "0.0",
+        "currency": "RUB",
+        "multiplier": 1000000
+      }
+    },
+    {
+      "id": "bank_metrics",
+      "description": "У банковской группы есть убыток и чистые процентные доходы.",
+      "response": {
+        "issuer_id": "DEMO-BANK",
+        "standard": "IFRS",
+        "scope": "consolidated",
+        "period": {
+          "from": "2032-01-01",
+          "to": "2032-06-30",
+          "kind": "cumulative"
+        },
+        "publication": {
+          "id": "bank-2032-h1",
+          "published_date": "2032-08-10",
+          "publication_precision": "date",
+          "url": "https://disclosure.example.invalid/bank-2032-h1.pdf",
+          "page": 6,
+          "locator": "Колонка за 6 месяцев"
+        },
+        "facts": [
+          {
+            "metric": "profit",
+            "value": "-1.25",
+            "currency": "RUB",
+            "multiplier": 1000000000
+          },
+          {
+            "metric": "net_interest_income",
+            "value": "4.1",
+            "currency": "RUB",
+            "multiplier": 1000000000
+          }
+        ]
+      },
+      "expected": {
+        "status": "available",
+        "profit": {
+          "status": "available",
+          "value": "-1.25"
+        },
+        "industrial_revenue": {
+          "status": "not_applicable",
+          "value": null
+        },
+        "net_interest_income": {
+          "status": "available",
+          "value": "4.1"
+        },
+        "currency": "RUB",
+        "multiplier": 1000000000
+      }
+    },
+    {
+      "id": "two_share_classes",
+      "description": "Рекомендация, утверждение и известная выплата. Две суммы по классам и повтор одного сообщения.",
+      "response": {
+        "announcements": [
+          {
+            "announcement_id": "recommended-ordinary",
+            "issuer_id": "DEMO-INDUSTRIAL",
+            "instrument": {
+              "id": "DEMO-COMMON",
+              "class": "ordinary",
+              "kind": "share"
+            },
+            "decision_id": "DEMO-31-01",
+            "type": "recommendation",
+            "period": {
+              "from": "2031-01-01",
+              "to": "2031-12-31",
+              "kind": "year"
+            },
+            "currency": "RUB",
+            "amount_per_share": "2.80",
+            "source_url": "https://disclosure.example.invalid/recommended-ordinary",
+            "publication_date": "2032-05-01"
+          },
+          {
+            "announcement_id": "approved-ordinary",
+            "issuer_id": "DEMO-INDUSTRIAL",
+            "instrument": {
+              "id": "DEMO-COMMON",
+              "class": "ordinary",
+              "kind": "share"
+            },
+            "decision_id": "DEMO-31-01",
+            "type": "approved",
+            "period": {
+              "from": "2031-01-01",
+              "to": "2031-12-31",
+              "kind": "year"
+            },
+            "currency": "RUB",
+            "amount_per_share": "3.00",
+            "source_url": "https://disclosure.example.invalid/approved-ordinary",
+            "publication_date": "2032-06-01",
+            "record_date": "2032-06-10",
+            "payment_deadline": "2032-06-30"
+          },
+          {
+            "announcement_id": "approved-preferred",
+            "issuer_id": "DEMO-INDUSTRIAL",
+            "instrument": {
+              "id": "DEMO-PREFERRED",
+              "class": "preferred",
+              "kind": "share"
+            },
+            "decision_id": "DEMO-31-01",
+            "type": "approved",
+            "period": {
+              "from": "2031-01-01",
+              "to": "2031-12-31",
+              "kind": "year"
+            },
+            "currency": "RUB",
+            "amount_per_share": "5.00",
+            "source_url": "https://disclosure.example.invalid/approved-preferred",
+            "publication_date": "2032-06-01",
+            "record_date": "2032-06-10",
+            "payment_deadline": "2032-06-30"
+          },
+          {
+            "announcement_id": "paid-ordinary",
+            "issuer_id": "DEMO-INDUSTRIAL",
+            "instrument": {
+              "id": "DEMO-COMMON",
+              "class": "ordinary",
+              "kind": "share"
+            },
+            "decision_id": "DEMO-31-01",
+            "type": "paid",
+            "period": {
+              "from": "2031-01-01",
+              "to": "2031-12-31",
+              "kind": "year"
+            },
+            "currency": "RUB",
+            "amount_per_share": "3.00",
+            "source_url": "https://disclosure.example.invalid/paid-ordinary",
+            "record_date": "2032-06-10",
+            "payment_date": "2032-06-18",
+            "covered_recipients": "nominee_holders"
+          },
+          {
+            "announcement_id": "paid-ordinary",
+            "issuer_id": "DEMO-INDUSTRIAL",
+            "instrument": {
+              "id": "DEMO-COMMON",
+              "class": "ordinary",
+              "kind": "share"
+            },
+            "decision_id": "DEMO-31-01",
+            "type": "paid",
+            "period": {
+              "from": "2031-01-01",
+              "to": "2031-12-31",
+              "kind": "year"
+            },
+            "currency": "RUB",
+            "amount_per_share": "3.00",
+            "source_url": "https://disclosure.example.invalid/paid-ordinary",
+            "record_date": "2032-06-10",
+            "payment_date": "2032-06-18",
+            "covered_recipients": "nominee_holders"
+          },
+          {
+            "announcement_id": "paid-preferred",
+            "issuer_id": "DEMO-INDUSTRIAL",
+            "instrument": {
+              "id": "DEMO-PREFERRED",
+              "class": "preferred",
+              "kind": "share"
+            },
+            "decision_id": "DEMO-31-01",
+            "type": "paid",
+            "period": {
+              "from": "2031-01-01",
+              "to": "2031-12-31",
+              "kind": "year"
+            },
+            "currency": "RUB",
+            "amount_per_share": "5.00",
+            "source_url": "https://disclosure.example.invalid/paid-preferred",
+            "record_date": "2032-06-10",
+            "payment_date": "2032-06-19",
+            "covered_recipients": "nominee_holders"
+          }
+        ]
+      },
+      "expected": {
+        "status": "classified",
+        "stages": {
+          "recommended": [
+            "recommended-ordinary"
+          ],
+          "approved": [
+            "approved-ordinary",
+            "approved-preferred"
+          ],
+          "paid": [
+            "paid-ordinary",
+            "paid-preferred"
+          ]
+        },
+        "paid_per_instrument": [
+          {
+            "instrument_id": "DEMO-COMMON",
+            "amount_per_share": "3.00",
+            "currency": "RUB"
+          },
+          {
+            "instrument_id": "DEMO-PREFERRED",
+            "amount_per_share": "5.00",
+            "currency": "RUB"
+          }
+        ]
+      }
+    },
+    {
+      "id": "broker_dividend_unconfirmed",
+      "description": "Дата из брокерского ответа и отдельное сообщение о другом отменённом событии.",
+      "response": {
+        "method": "GetDividends",
+        "request": {
+          "instrument_id": "DEMO-COMMON",
+          "from": "2032-06-01T00:00:00Z",
+          "to": "2032-10-01T00:00:00Z"
+        },
+        "dividends": [
+          {
+            "dividend_net": {
+              "currency": "rub",
+              "units": "3",
+              "nano": 0
+            },
+            "dividend_type": "Regular Cash",
+            "record_date": "2032-06-10T00:00:00Z",
+            "payment_date": "2032-06-18T00:00:00Z"
+          },
+          {
+            "dividend_net": {
+              "currency": "rub",
+              "units": "1",
+              "nano": 0
+            },
+            "dividend_type": "Cancelled",
+            "record_date": "2032-09-10T00:00:00Z"
+          }
+        ]
+      },
+      "expected": {
+        "status": "classified",
+        "by_record_date": [
+          {
+            "record_date": "2032-06-10",
+            "status": "payment_reported_by_provider"
+          },
+          {
+            "record_date": "2032-09-10",
+            "status": "cancelled"
+          }
+        ],
+        "confirmed_payments": []
+      }
+    },
+    {
+      "id": "invalid_dividend_input",
+      "description": "Отрицательный дивиденд и дивиденд на облигацию.",
+      "response": {
+        "announcements": [
+          {
+            "announcement_id": "negative",
+            "issuer_id": "DEMO-INDUSTRIAL",
+            "instrument": {
+              "id": "DEMO-COMMON",
+              "class": "ordinary",
+              "kind": "share"
+            },
+            "decision_id": "DEMO-31-01",
+            "type": "paid",
+            "period": {
+              "from": "2031-01-01",
+              "to": "2031-12-31",
+              "kind": "year"
+            },
+            "currency": "RUB",
+            "amount_per_share": "-3.00",
+            "source_url": "https://disclosure.example.invalid/negative"
+          },
+          {
+            "announcement_id": "wrong-kind",
+            "issuer_id": "DEMO-INDUSTRIAL",
+            "instrument": {
+              "id": "DEMO-BOND",
+              "kind": "bond"
+            },
+            "decision_id": "DEMO-31-01",
+            "type": "paid",
+            "period": {
+              "from": "2031-01-01",
+              "to": "2031-12-31",
+              "kind": "year"
+            },
+            "currency": "RUB",
+            "amount_per_share": "1.00",
+            "source_url": "https://disclosure.example.invalid/wrong-kind"
+          }
+        ]
+      },
+      "expected": {
+        "status": "rejected",
+        "reason_by_announcement": {
+          "negative": "negative_amount",
+          "wrong-kind": "instrument_is_not_share"
+        },
+        "confirmed_payments": []
+      }
+    }
+  ]
+}

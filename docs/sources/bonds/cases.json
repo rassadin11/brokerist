@@ -1,0 +1,136 @@
+{
+  "description": "Сокращённые вымышленные ответы. Идентификаторы, суммы и даты синтетические. Каждый сценарий независим.",
+  "cases": [
+    {
+      "id": "zero_accrued_interest",
+      "settle_date": "2027-01-11",
+      "inputs": {
+        "t_invest_bond_by": {
+          "instrument": {
+            "uid": "DEMO-BOND-FIXED",
+            "currency": "rub",
+            "aciValue": {"currency": "rub", "units": "0", "nano": 0}
+          }
+        },
+        "moex_iss_board": {
+          "securities": {
+            "columns": ["SECID", "BOARDID", "CURRENCYID", "SETTLEDATE", "ACCRUEDINT"],
+            "data": [["DEMO-FIXED", "DEMO-BOARD", "RUB", "2027-01-11", 0]]
+          }
+        }
+      },
+      "expected": {"status": "known_zero", "accrued_per_bond_rub": 0, "can_use_accrued_in_cost": true}
+    },
+    {
+      "id": "missing_accrued_interest",
+      "settle_date": "2027-01-11",
+      "inputs": {
+        "t_invest_bond_by": {"instrument": {"uid": "DEMO-BOND-FIXED", "currency": "rub"}},
+        "moex_iss_board": {
+          "securities": {
+            "columns": ["SECID", "BOARDID", "CURRENCYID", "SETTLEDATE", "ACCRUEDINT"],
+            "data": [["DEMO-FIXED", "DEMO-BOARD", "RUB", "2027-01-11", null]]
+          }
+        }
+      },
+      "expected": {"status": "missing_accrued_interest", "accrued_per_bond_rub": null, "can_use_accrued_in_cost": false}
+    },
+    {
+      "id": "future_floating_rate_unknown",
+      "as_of_date": "2027-01-11",
+      "settle_date": "2027-01-11",
+      "inputs": {
+        "t_invest_bond_by": {
+          "instrument": {
+            "uid": "DEMO-BOND-FLOAT",
+            "floatingCouponFlag": true,
+            "aciValue": {"currency": "rub", "units": "3", "nano": 250000000}
+          }
+        },
+        "t_invest_get_bond_events_cpn": {
+          "events": [{
+            "instrumentId": "DEMO-BOND-FLOAT",
+            "eventType": "EVENT_TYPE_CPN",
+            "eventNumber": 1,
+            "payDate": "2027-04-12T00:00:00Z"
+          }]
+        },
+        "moex_iss_bondization": {
+          "coupons": {
+            "columns": ["secid", "coupondate", "faceunit", "value", "valueprc", "value_rub"],
+            "data": [["DEMO-FLOAT", "2027-04-12", "RUB", null, null, null]]
+          }
+        }
+      },
+      "expected": {
+        "status": "unknown_coupon_rate",
+        "coupon_date": "2027-04-12",
+        "coupon_per_bond_rub": null,
+        "accrued_per_bond_rub": 3.25,
+        "can_compute_exact_future_total": false
+      }
+    },
+    {
+      "id": "coupon_and_redemption_same_day",
+      "inputs": {
+        "t_invest_bond_by": {
+          "instrument": {
+            "uid": "DEMO-BOND-FIXED",
+            "maturityDate": "2027-07-12T00:00:00Z",
+            "nominal": {"currency": "rub", "units": "800", "nano": 0}
+          }
+        },
+        "moex_iss_bondization": {
+          "coupons": {
+            "columns": ["secid", "coupondate", "faceunit", "value"],
+            "data": [["DEMO-FIXED", "2027-07-12", "RUB", 32]]
+          },
+          "amortizations": {
+            "columns": ["secid", "amortdate", "initialfacevalue", "facevalue", "faceunit", "value"],
+            "data": [["DEMO-FIXED", "2027-07-12", 1000, 800, "RUB", 800]]
+          }
+        }
+      },
+      "expected": {
+        "status": "two_known_payments",
+        "events": [
+          {"type": "coupon", "date": "2027-07-12", "per_bond_rub": 32},
+          {"type": "redemption", "date": "2027-07-12", "per_bond_rub": 800}
+        ],
+        "daily_total_per_bond_rub": 832,
+        "remaining_principal_rub": 0
+      }
+    },
+    {
+      "id": "optional_offer",
+      "inputs": {
+        "moex_iss_bondization": {
+          "offers": {
+            "columns": ["secid", "offertype", "offerdate", "offerdatestart", "offerdateend", "faceunit", "price", "value"],
+            "data": [["DEMO-PUT", "Оферта", "2027-06-24", "2027-06-10", "2027-06-17", "RUB", 100, 800]]
+          }
+        }
+      },
+      "expected": {"status": "conditional_offer", "offer_per_bond_rub": 800, "include_in_hold_to_maturity": false}
+    },
+    {
+      "id": "principal_payment_exceeds_remaining_nominal",
+      "inputs": {
+        "t_invest_bond_by": {
+          "instrument": {
+            "uid": "DEMO-BOND-INVALID",
+            "maturityDate": "2027-07-12T00:00:00Z",
+            "nominal": {"currency": "rub", "units": "800", "nano": 0}
+          }
+        },
+        "moex_iss_bondization": {
+          "amortizations": {
+            "columns": ["secid", "amortdate", "facevalue", "faceunit", "value"],
+            "data": [["DEMO-INVALID", "2027-07-12", 800, "RUB", 900]]
+          }
+        }
+      },
+      "expected": {"status": "conflict_principal_exceeds_nominal", "remaining_principal_rub": null}
+    }
+  ]
+}
