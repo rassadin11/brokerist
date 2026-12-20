@@ -1,4 +1,8 @@
-# Brokerist · состояние реализации после T005
+# Brokerist · состояние реализации
+
+В [main на момент приёмки T025](https://github.com/rassadin11/brokerist/commit/9cd5e0d35eed9bed9a793967a0835ab2540ae75c) приняты T001–T025. Реализованы доменные типы, расчёты и [автономный прототип](design/company-flow/index.html). См. [проверку ядра T020](acceptance.md), [проверку интерфейса T025](design/company-flow/acceptance.md) и [план Windows T026–T043](windows-market.md). Подключения к рынку и сборка Brokerist.exe пока запланированы.
+
+## Архивный срез после T005
 
 Срез на 17 декабря 2026 года, коммит `2e628196` в `main`. Здесь собраны результаты первого этапа и материалы для [T006](../tasks/T006.md). Для запуска нового чата см. [поручение в README](../README.md#как-продолжить-в-новом-чате). Текущий статус карточек проверяй командой `python scripts/task.py list` на `main`.
 
